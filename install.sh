@@ -214,7 +214,7 @@ if ! grep -qs 'qwen-agent env' "$HOME/.bashrc"; then
 fi
 
 # ----------------------------- Desktop-ярлык ---------------------------------
-if [[ $WITH_DESKTOP -eq 1 ]] && command -v desktop-file-validate >/dev/null 2>&1 || [[ $WITH_DESKTOP -eq 1 && -d "$HOME/.local/share/applications" ]]; then
+if [[ $WITH_DESKTOP -eq 1 ]]; then
     mkdir -p "$HOME/.local/share/applications"
     cat > "$DESKTOP_FILE" <<EOF
 [Desktop Entry]
