@@ -18,8 +18,39 @@ from typing import Any, Callable, Iterator, Optional
 DEFAULT_BASE_URL = "https://dashscope.aliyuncs.com/compatible-mode/v1"
 DEFAULT_MODEL = "qwen-max"
 
+_CONFIG_LOADED = False
+
+
+def load_config_env() -> None:
+    """Загружает ~/.config/qwen-agent/env (ключи API), если файл существует.
+
+    Переменные окружения, заданные пользователем, имеют приоритет над файлом.
+    Вызывается автоматически при старте приложения.
+    """
+    global _CONFIG_LOADED
+    if _CONFIG_LOADED:
+        return
+    _CONFIG_LOADED = True
+    path = os.path.expanduser(os.environ.get("QWEN_AGENT_ENV",
+                                             "~/.config/qwen-agent/env"))
+    try:
+        with open(path, encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line or line.startswith("#"):
+                    continue
+                if line.startswith("export "):
+                    line = line[len("export "):]
+                key, _, val = line.partition("=")
+                key, val = key.strip(), val.strip().strip("'\"")
+                if key and key not in os.environ:
+                    os.environ[key] = val
+    except OSError:
+        pass  # конфиг опционален
+
 
 def _api_key() -> str:
+    load_config_env()
     return (
         os.environ.get("QWEN_API_KEY")
         or os.environ.get("DASHSCOPE_API_KEY")
@@ -58,6 +89,7 @@ class QwenClient:
         timeout: int = 120,
     ) -> None:
         self.model = model
+        load_config_env()  # ~/.config/qwen-agent/env (QWEN_BASE_URL/QWEN_MODEL/ключ)
         self.api_key = api_key or _api_key()
         self.base_url = (base_url or os.environ.get("QWEN_BASE_URL")
                          or DEFAULT_BASE_URL).rstrip("/")
