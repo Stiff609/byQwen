@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "qwen-agent"
+version = "1.0.0"
+description = "TUI-агент для Ubuntu Linux на базе Qwen: захват консоли, выполнение команд, анализ логов и ошибок, написание кода"
+requires-python = ">=3.10"
+dependencies = [
+    "textual>=0.80",
+    "rich>=13.0",
+]
+
+[project.scripts]
+qwen-agent = "qwen_agent.app:main"
+
+[tool.setuptools.packages.find]
+include = ["qwen_agent*"]
